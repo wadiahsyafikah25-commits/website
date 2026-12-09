@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daftar Anggota Baru - cari cowok waras</title>
+<style>
+  :root {
+    --bg: #f1f6fd;
+    --card: #ffffff;
+    --ink: #1f2933;
+    --muted: #5b6b7b;
+    --accent: #1f6fd1;
+    --accent-dark: #174f96;
+    --line: #cfdcec;
+    --tint: #e3eefb;
+    --focus: #9cc4f2;
+    --error: #b3261e;
+    --ok: #1f7a4d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  header {
+    background: var(--accent);
+    color: #fff;
+    padding: 28px 20px;
+    text-align: center;
+  }
+  header h1 { margin: 0 0 6px; font-size: 1.9rem; letter-spacing: .5px; }
+  header p { margin: 0; opacity: .92; }
+  main { max-width: 680px; margin: 24px auto 48px; padding: 0 16px; }
+  .intro { color: var(--muted); font-size: .95rem; margin-bottom: 16px; }
+  fieldset {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 20px 8px;
+    margin: 0 0 18px;
+  }
+  legend { font-weight: 700; color: var(--accent-dark); padding: 0 8px; }
+  .field { margin-bottom: 16px; }
+  label, .label { display: block; font-weight: 600; margin-bottom: 5px; }
+  .req { color: var(--error); }
+  input[type=text], input[type=password], input[type=email], input[type=date], select {
+    width: 100%;
+    padding: 10px 12px;
+    font: inherit;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+  }
+  input:focus, select:focus, button:focus-visible {
+    outline: 3px solid var(--focus);
+    border-color: var(--accent);
+  }
+  .hint { font-size: .85rem; color: var(--muted); margin-top: 4px; }
+  .error { font-size: .85rem; color: var(--error); margin-top: 4px; min-height: 0; }
+  .invalid { border-color: var(--error) !important; }
+  .row { display: flex; gap: 8px; }
+  .row input { flex: 1; }
+  .row button { flex: none; }
+  .options { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+  .options label { font-weight: 400; margin: 0; display: inline-flex; align-items: center; gap: 6px; }
+  .subminat {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: var(--tint);
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+  }
+  .subminat[hidden] { display: none; }
+  .subminat .label { font-size: .92rem; color: var(--accent-dark); }
+  .check { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 14px; }
+  .check input { margin-top: 5px; }
+  .check label { font-weight: 400; margin: 0; }
+  a { color: var(--accent-dark); }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  button {
+    font: inherit;
+    font-weight: 600;
+    padding: 11px 22px;
+    border-radius: 6px;
+    border: 1px solid var(--accent);
+    cursor: pointer;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-dark); }
+  .btn-secondary { background: #fff; color: var(--accent-dark); }
+  .btn-secondary:hover { background: var(--tint); }
+  .btn-small { padding: 8px 14px; background: #fff; color: var(--accent-dark); }
+  #hasil {
+    display: none;
+    background: #e8f6ee;
+    border: 1px solid var(--ok);
+    color: var(--ok);
+    padding: 14px 16px;
+    border-radius: 8px;
+    margin-top: 18px;
+    font-weight: 600;
+  }
+  footer { text-align: center; color: var(--muted); font-size: .85rem; padding-bottom: 28px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>cari cowok waras</h1>
+  <p>Berita hiburan, diskusi &amp; chat online, e-card gratis. Yuk gabung!</p>
+</header>
+
+<main>
+  <p class="intro">Kolom bertanda <span class="req">*</span> wajib diisi. Gunakan e-mail yang sudah kamu miliki, karena kami belum menyediakan layanan e-mail gratis.</p>
+
+  <form id="formDaftar" novalidate>
+
+    <fieldset>
+      <legend>Akun</legend>
+
+      <div class="field">
+        <label for="userid">User ID <span class="req">*</span></label>
+        <input type="text" id="userid" name="userid" autocomplete="username">
+        <div class="hint">6-20 karakter: huruf, angka, atau garis bawah (_).</div>
+        <div class="error" id="err-userid"></div>
+      </div>
+
+      <div class="field">
+        <label for="password">Password <span class="req">*</span></label>
+        <div class="row">
+          <input type="password" id="password" name="password" autocomplete="new-password">
+          <button type="button" class="btn-small" id="togglePw">Lihat</button>
+        </div>
+        <div class="hint">Gunakan huruf besar, kecil, dan angka.</div>
+        <div class="error" id="err-password"></div>
+      </div>
+
+      <div class="field">
+        <label for="password2">Ulangi password <span class="req">*</span></label>
+        <input type="password" id="password2" name="password2" autocomplete="new-password">
+        <div class="error" id="err-password2"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Data diri</legend>
+
+      <div class="field">
+        <label for="nama">Nama lengkap <span class="req">*</span></label>
+        <input type="text" id="nama" name="nama" autocomplete="name">
+        <div class="error" id="err-nama"></div>
+      </div>
+
+      <div class="field">
+        <label for="lahir">Tanggal lahir <span class="req">*</span></label>
+        <input type="date" id="lahir" name="lahir">
+        <div class="error" id="err-lahir"></div>
+      </div>
+
+      <div class="field">
+        <span class="label">Jenis kelamin <span class="req">*</span></span>
+        <div class="options">
+          <label><input type="radio" name="gender" value="Laki-laki"> Laki-laki</label>
+          <label><input type="radio" name="gender" value="Perempuan"> Perempuan</label>
+        </div>
+        <div class="error" id="err-gender"></div>
+      </div>
+
+      <div class="field">
+        <label for="email">Alamat e-mail <span class="req">*</span></label>
+        <input type="email" id="email" name="email" autocomplete="email">
+        <div class="error" id="err-email"></div>
+      </div>
+
+      <div class="field">
+        <label for="pekerjaan">Pekerjaan <span class="req">*</span></label>
+        <select id="pekerjaan" name="pekerjaan">
+          <option value="">-- Pilih pekerjaan --</option>
+          <option>Pelajar / Mahasiswa</option>
+          <option>Karyawan swasta</option>
+          <option>Pegawai negeri</option>
+          <option>Wiraswasta</option>
+          <option>Profesional (dokter, guru, dll.)</option>
+          <option>Ibu rumah tangga</option>
+          <option>Lainnya</option>
+        </select>
+        <div class="error" id="err-pekerjaan"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Alamat</legend>
+
+      <div class="field">
+        <label for="negara">Negara <span class="req">*</span></label>
+        <select id="negara" name="negara">
+          <option value="">-- Pilih negara --</option>
+          <option selected>Indonesia</option>
+          <option>Malaysia</option>
+          <option>Singapura</option>
+          <option>Brunei Darussalam</option>
+          <option>Thailand</option>
+          <option>Filipina</option>
+          <option>Australia</option>
+          <option>Amerika Serikat</option>
+          <option>Lainnya</option>
+        </select>
+        <div class="error" id="err-negara"></div>
+      </div>
+
+      <div class="field">
+        <label for="provinsi">Provinsi <span class="req">*</span></label>
+        <select id="provinsi" name="provinsi">
+          <option value="">-- Pilih provinsi --</option>
+          <option>Aceh</option>
+          <option>Sumatera Utara</option>
+          <option>Sumatera Barat</option>
+          <option>Riau</option>
+          <option>Jambi</option>
+          <option>Sumatera Selatan</option>
+          <option>Lampung</option>
+          <option>DKI Jakarta</option>
+          <option>Jawa Barat</option>
+          <option>Jawa Tengah</option>
+          <option>DI Yogyakarta</option>
+          <option>Jawa Timur</option>
+          <option>Banten</option>
+          <option>Bali</option>
+          <option>Kalimantan Barat</option>
+          <option>Kalimantan Timur</option>
+          <option>Sulawesi Selatan</option>
+          <option>Sulawesi Utara</option>
+          <option>Papua</option>
+        </select>
+        <div class="error" id="err-provinsi"></div>
+      </div>
+
+      <div class="field">
+        <label for="kota">Kota <span class="req">*</span></label>
+        <input type="text" id="kota" name="kota">
+        <div class="error" id="err-kota"></div>
+      </div>
+
+      <div class="field">
+        <label for="kodepos">Kode pos <span class="req">*</span></label>
+        <input type="text" id="kodepos" name="kodepos" inputmode="numeric" maxlength="5">
+        <div class="error" id="err-kodepos"></div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Minat &amp; newsletter</legend>
+
+      <div class="field">
+        <span class="label">Minat (boleh pilih lebih dari satu) <span class="req">*</span></span>
+        <div class="options">
+          <label><input type="checkbox" name="minat" value="Musik"> Musik</label>
+          <label><input type="checkbox" name="minat" value="Film"> Film</label>
+          <label><input type="checkbox" name="minat" value="Buku"> Buku</label>
+          <label><input type="checkbox" name="minat" value="Belanja"> Belanja</label>
+          <label><input type="checkbox" name="minat" value="Olahraga"> Olahraga</label>
+          <label><input type="checkbox" name="minat" value="Wisata"> Wisata</label>
+        </div>
+        <div class="subminat" data-for="Musik" hidden>
+          <span class="label">Genre musik favorit</span>
+          <div class="options">
+            <label><input type="checkbox" name="sub_Musik" value="Pop"> Pop</label>
+            <label><input type="checkbox" name="sub_Musik" value="Rock"> Rock</label>
+            <label><input type="checkbox" name="sub_Musik" value="Dangdut"> Dangdut</label>
+            <label><input type="checkbox" name="sub_Musik" value="Hip-hop"> Hip-hop</label>
+            <label><input type="checkbox" name="sub_Musik" value="Jazz"> Jazz</label>
+            <label><input type="checkbox" name="sub_Musik" value="K-Pop"> K-Pop</label>
+            <label><input type="checkbox" name="sub_Musik" value="Indie"> Indie</label>
+          </div>
+        </div>
+
+        <div class="subminat" data-for="Film" hidden>
+          <span class="label">Genre film favorit</span>
+          <div class="options">
+            <label><input type="checkbox" name="sub_Film" value="Romance"> Romance</label>
+            <label><input type="checkbox" name="sub_Film" value="Komedi"> Komedi</label>
+            <label><input type="checkbox" name="sub_Film" value="Horor"> Horor</label>
+            <label><input type="checkbox" name="sub_Film" value="Aksi"> Aksi</label>
+            <label><input type="checkbox" name="sub_Film" value="Drama"> Drama</label>
+            <label><input type="checkbox" name="sub_Film" value="Fantasi"> Fantasi</label>
+            <label><input type="checkbox" name="sub_Film" value="Animasi"> Animasi</label>
+          </div>
+        </div>
+
+        <div class="subminat" data-for="Buku" hidden>
+          <span class="label">Jenis buku favorit</span>
+          <div class="options">
+            <label><input type="checkbox" name="sub_Buku" value="Novel"> Novel</label>
+            <label><input type="checkbox" name="sub_Buku" value="Komik"> Komik</label>
+            <label><input type="checkbox" name="sub_Buku" value="Fiksi ilmiah"> Fiksi ilmiah</label>
+            <label><input type="checkbox" name="sub_Buku" value="Biografi"> Biografi</label>
+            <label><input type="checkbox" name="sub_Buku" value="Pengembangan diri"> Pengembangan diri</label>
+            <label><input type="checkbox" name="sub_Buku" value="Pelajaran"> Pelajaran</label>
+          </div>
+        </div>
+
+        <div class="subminat" data-for="Belanja" hidden>
+          <span class="label">Suka belanja apa?</span>
+          <div class="options">
+            <label><input type="checkbox" name="sub_Belanja" value="Fashion"> Fashion</label>
+            <label><input type="checkbox" name="sub_Belanja" value="Elektronik"> Elektronik</label>
+            <label><input type="checkbox" name="sub_Belanja" value="Kecantikan"> Kecantikan</label>
+            <label><input type="checkbox" name="sub_Belanja" value="Makanan"> Makanan</label>
+            <label><input type="checkbox" name="sub_Belanja" value="Perlengkapan rumah"> Perlengkapan rumah</label>
+            <label><input type="checkbox" name="sub_Belanja" value="Alat tulis"> Alat tulis</label>
+          </div>
+        </div>
+
+        <div class="subminat" data-for="Olahraga" hidden>
+          <span class="label">Olahraga favorit</span>
+          <div class="options">
+            <label><input type="checkbox" name="sub_Olahraga" value="Sepak bola"> Sepak bola</label>
+            <label><input type="checkbox" name="sub_Olahraga" value="Badminton"> Badminton</label>
+            <label><input type="checkbox" name="sub_Olahraga" value="Basket"> Basket</label>
+            <label><input type="checkbox" name="sub_Olahraga" value="Renang"> Renang</label>
+            <label><input type="checkbox" name="sub_Olahraga" value="Lari"> Lari</label>
+            <label><input type="checkbox" name="sub_Olahraga" value="Gym"> Gym</label>
+          </div>
+        </div>
+
+        <div class="subminat" data-for="Wisata" hidden>
+          <span class="label">Wisata favorit</span>
+          <div class="options">
+            <label><input type="checkbox" name="sub_Wisata" value="Pantai"> Pantai</label>
+            <label><input type="checkbox" name="sub_Wisata" value="Gunung"> Gunung</label>
+            <label><input type="checkbox" name="sub_Wisata" value="Kuliner"> Kuliner</label>
+            <label><input type="checkbox" name="sub_Wisata" value="Wisata kota"> Wisata kota</label>
+            <label><input type="checkbox" name="sub_Wisata" value="Budaya & sejarah"> Budaya &amp; sejarah</label>
+            <label><input type="checkbox" name="sub_Wisata" value="Alam terbuka"> Alam terbuka</label>
+          </div>
+        </div>
+        <div class="error" id="err-minat"></div>
+      </div>
+
+      <div class="check">
+        <input type="checkbox" id="newsletter" name="newsletter">
+        <label for="newsletter">Ya, kirimi saya newsletter rutin dari cari cowok waras.</label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Persetujuan</legend>
+
+      <div class="check">
+        <input type="checkbox" id="setuju" name="setuju">
+        <label for="setuju">Dengan mengirim pendaftaran ini, saya setuju dengan <a href="#syarat">syarat &amp; ketentuan keanggotaan</a> cari cowok waras. <span class="req">*</span></label>
+      </div>
+      <div class="error" id="err-setuju"></div>
+
+      <p class="hint" id="privasi">cari cowok waras menghargai privasi anggota. Baca <a href="#privasi">kebijakan privasi</a> kami.</p>
+    </fieldset>
+
+    <div class="actions">
+      <button type="submit" class="btn-primary">Daftar sekarang</button>
+      <button type="reset" class="btn-secondary" id="btnReset">Kosongkan form</button>
+    </div>
+
+    <div id="hasil" role="status"></div>
+  </form>
+</main>
+
+<footer>&copy; cari cowok waras</footer>
+
+<script>
+  var form = document.getElementById("formDaftar");
+
+  function setError(id, pesan) {
+    var el = document.getElementById("err-" + id);
+    el.textContent = pesan;
+    var input = document.getElementById(id);
+    if (input) input.classList.toggle("invalid", pesan !== "");
+    return pesan === "";
+  }
+
+  function val(id) { return document.getElementById(id).value.trim(); }
+
+  document.getElementById("togglePw").addEventListener("click", function () {
+    var pw = document.getElementById("password");
+    var pw2 = document.getElementById("password2");
+    var tampil = pw.type === "password";
+    pw.type = tampil ? "text" : "password";
+    pw2.type = tampil ? "text" : "password";
+    this.textContent = tampil ? "Sembunyikan" : "Lihat";
+  });
+
+  document.querySelectorAll('input[name="minat"]').forEach(function (cb) {
+    cb.addEventListener("change", function () {
+      var box = document.querySelector('.subminat[data-for="' + cb.value + '"]');
+      if (!box) return;
+      box.hidden = !cb.checked;
+      if (!cb.checked) {
+        box.querySelectorAll('input[type="checkbox"]').forEach(function (s) { s.checked = false; });
+      }
+    });
+  });
+
+  function validasi() {
+    var ok = true;
+
+    ok = setError("userid", /^[A-Za-z0-9_]{6,20}$/.test(val("userid")) ? "" :
+      "User ID harus 6-20 karakter: huruf, angka, atau garis bawah (_).") && ok;
+
+    var pw = document.getElementById("password").value;
+    var pwOk = pw.length >= 8 && /[a-z]/.test(pw) && /[A-Z]/.test(pw) && /[0-9]/.test(pw);
+    ok = setError("password", pwOk ? "" :
+      "Password minimal 8 karakter dan harus mengandung huruf besar, huruf kecil, dan angka.") && ok;
+
+    var pw2 = document.getElementById("password2").value;
+    ok = setError("password2", pw2 !== "" && pw2 === pw ? "" :
+      "Ulangi password dengan isi yang sama.") && ok;
+
+    ok = setError("nama", val("nama").length >= 3 ? "" : "Nama lengkap wajib diisi.") && ok;
+
+    var lahir = val("lahir");
+    var lahirPesan = "";
+    if (lahir === "") {
+      lahirPesan = "Tanggal lahir wajib diisi.";
+    } else if (new Date(lahir) > new Date()) {
+      lahirPesan = "Tanggal lahir tidak boleh di masa depan.";
+    }
+    ok = setError("lahir", lahirPesan) && ok;
+
+    var gender = document.querySelector('input[name="gender"]:checked');
+    document.getElementById("err-gender").textContent = gender ? "" : "Pilih jenis kelamin.";
+    ok = !!gender && ok;
+
+    ok = setError("email", /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val("email")) ? "" :
+      "Masukkan alamat e-mail yang valid.") && ok;
+
+    ok = setError("pekerjaan", val("pekerjaan") !== "" ? "" : "Pilih pekerjaan.") && ok;
+    ok = setError("negara", val("negara") !== "" ? "" : "Pilih negara.") && ok;
+    ok = setError("provinsi", val("provinsi") !== "" ? "" : "Pilih provinsi.") && ok;
+    ok = setError("kota", val("kota") !== "" ? "" : "Kota wajib diisi.") && ok;
+    ok = setError("kodepos", /^[0-9]{5}$/.test(val("kodepos")) ? "" :
+      "Kode pos harus 5 digit angka.") && ok;
+
+    var minat = document.querySelectorAll('input[name="minat"]:checked');
+    document.getElementById("err-minat").textContent = minat.length > 0 ? "" : "Pilih minimal satu minat.";
+    ok = minat.length > 0 && ok;
+
+    var setuju = document.getElementById("setuju").checked;
+    document.getElementById("err-setuju").textContent = setuju ? "" : "Kamu harus menyetujui syarat & ketentuan.";
+    ok = setuju && ok;
+
+    return ok;
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var hasil = document.getElementById("hasil");
+    if (validasi()) {
+      hasil.style.display = "block";
+      hasil.textContent = "Pendaftaran berhasil! Selamat datang di cari cowok waras, " + val("nama") + ".";
+      hasil.scrollIntoView({ behavior: "smooth", block: "center" });
+    } else {
+      hasil.style.display = "none";
+      var pertama = document.querySelector(".invalid, .error:not(:empty)");
+      if (pertama) pertama.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  });
+
+  form.addEventListener("reset", function () {
+    document.querySelectorAll(".error").forEach(function (el) { el.textContent = ""; });
+    document.querySelectorAll(".invalid").forEach(function (el) { el.classList.remove("invalid"); });
+    document.getElementById("hasil").style.display = "none";
+    document.querySelectorAll(".subminat").forEach(function (b) { b.hidden = true; });
+    document.getElementById("togglePw").textContent = "Lihat";
+    document.getElementById("password").type = "password";
+    document.getElementById("password2").type = "password";
+  });
+</script>
+</body>
+</html>
